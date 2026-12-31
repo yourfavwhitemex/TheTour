@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@theme {
+  /* World Tour's panel, frame and button colours */
+  --color-pine: #0A1F45; --color-forest: #0A1A3A; --color-fairway: #2BA84A; --color-moss: #2B6BBD;
+  --color-cream: #FFFFFF; --color-paper: #164688; --color-sand: #3B78C2; --color-well: #0B2A5A;
+  --color-coal: #FFFFFF; --color-smoke: #C6DBF7; --color-gold: #FFCF4A; --color-brass: #FFD84A;
+  --color-up: #7DF08F; --color-up-lit: #7DF08F; --color-win: #1F8A3C; --color-down: #FFA596; --color-flag: #D2382C;
+  --font-sport: "Lilita One", "Arial Black", sans-serif; --font-num: "Barlow Condensed", "Arial Narrow", sans-serif; --font-club: "Lilita One", "Arial Black", sans-serif; --font-body: "Barlow", system-ui, sans-serif;
+}
+@layer base {
+  * { -webkit-tap-highlight-color: transparent; min-width: 0 }
+  html { color-scheme: dark; background: #3F9A2E; -webkit-text-size-adjust: 100% }
+  body { margin: 0; font: 500 16px/1.4 var(--font-body); color: #fff; background: #3F9A2E; overflow-x: clip; touch-action: manipulation }
+  h1, h2, h3, .font-club { font-family: var(--font-club); font-weight: 400; line-height: 1.12; letter-spacing: .01em; text-wrap: balance }
+  main h2, main h3 { text-shadow: 0 2px 0 #0A1A3A, 1.5px 0 0 #0A1A3A, -1.5px 0 0 #0A1A3A, 0 -1.5px 0 #0A1A3A }
+  button, input, select, textarea { font: inherit; color: inherit } button { cursor: pointer } button:disabled { cursor: default }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px }
+  img { user-select: none; -webkit-user-drag: none }
+}
+@layer components {
+  /* the course view from Cart Path Only: Arizona sits still behind everything */
+  .page { position: relative; isolation: isolate; min-height: 100dvh; padding-bottom: calc(104px + var(--tick, 0px) + env(safe-area-inset-bottom)) }
+  .page::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(/art/ui/az-tall.webp) center top / cover no-repeat }
+  @media (min-aspect-ratio: 1/1) { .page::before { background-image: url(/art/ui/az-wide.webp) } }
+  .mow { background: linear-gradient(#1B52A2, #0D2C60) }
+  header.mow { background: none; border: 0; padding: calc(10px + env(safe-area-inset-top)) 10px 0 }
+  header.mow > div { background: linear-gradient(#164A96, #0A2A5E); border: 3px solid var(--color-gold); border-radius: 17px; box-shadow: 0 0 0 3px #17121F, inset 0 0 0 2px #A8620C, 0 8px 0 rgba(6,30,14,.45); overflow: hidden }
+  header.mow h1 { text-transform: uppercase; font-style: italic; text-shadow: 0 2px 0 #17121F, 1.5px 0 0 #17121F, -1.5px 0 0 #17121F }
+  .plate { background: linear-gradient(#1B52A2, #123E7E 40%, #0E3269); border: 3px solid #8FD0FF; border-radius: 18px; box-shadow: 0 0 0 3px #0A1A3A, 0 8px 0 rgba(6,30,14,.45); overflow: hidden }
+  .plate.mow { background: linear-gradient(#2F79D2, #164688 60%, #0F3470) }
+  .sheet { background: linear-gradient(#1B52A2, #0F3470 34%, #0B2652); border: 3px solid #8FD0FF; box-shadow: 0 0 0 3px #0A1A3A }
+  .pick { background: linear-gradient(#FFB52E, #D9640F 78%, #B84F0A); color: #fff; box-shadow: inset 0 0 0 2px #FFE58A, 0 0 0 2px #17121F; text-shadow: 0 1.5px 0 #7A3A00 }
+  .off { background: #0B2A5A; color: #fff; box-shadow: inset 0 0 0 2px #4FB0FF }
+  .note { width: fit-content; max-width: 100%; background: rgba(11,42,90,.93); border-radius: 11px; padding: 7px 12px; color: #E4EFFF; font-size: 15px }
+  .px { image-rendering: pixelated }
+  .num { font-family: var(--font-num); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1 }
+  .sport { font-family: var(--font-sport); font-weight: 400; letter-spacing: .02em }
+  /* World Tour buttons: red for the main move, blue for the rest */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 8px 18px; border: 3px solid #17121F; border-radius: 14px; background: linear-gradient(#8CC8FF 0 10%, #2F74CC 12% 60%, #1F549C 62%); color: #fff; font: 400 18px/1.05 var(--font-sport); letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 2px 0 #0B2652; box-shadow: inset 0 0 0 2px rgba(206,236,255,.7), 0 5px 0 #17121F; transition: transform .07s, box-shadow .07s; text-align: center }
+  .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 0 0 2px rgba(206,236,255,.7), 0 1px 0 #17121F }
+  .btn:disabled { filter: saturate(.35) brightness(.72) }
+  .btn.gold, .btn.red { background: linear-gradient(#FF7462 0 12%, #E23A30 14% 62%, #B8231F 64%); text-shadow: 0 2px 0 #6A1010; box-shadow: inset 0 0 0 2px rgba(255,210,196,.75), 0 5px 0 #17121F } .btn.gold:active:not(:disabled), .btn.red:active:not(:disabled) { box-shadow: inset 0 0 0 2px rgba(255,210,196,.75), 0 1px 0 #17121F }
+  .btn.sm { min-height: 44px; padding: 5px 13px; font-size: 16px; border-radius: 12px }
+  .pm { width: 58px; height: 58px; flex: none; padding: 0; font-size: 38px; border-radius: 15px }
+  .field { width: 100%; min-height: 48px; padding: 8px 12px; border: 3px solid #0A1A3A; border-radius: 12px; background: #fff; color: #0A1F45; color-scheme: light; font-size: 17px } .field::placeholder { color: #6B7B96 } .field:disabled { background: #2A5A9C; color: #E4EFFF; opacity: 1; -webkit-text-fill-color: #E4EFFF }
+  textarea.field { min-height: 80px }
+  .lbl { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px }
+  .row { display: flex; align-items: center; gap: 12px; padding: 11px 14px } .rows > * + * { border-top: 1.5px solid var(--color-sand) }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font: 400 15px/1 var(--font-sport); padding: 5px 9px; border-radius: 7px; white-space: nowrap }
+  .rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px } .rail::-webkit-scrollbar { display: none } .rail > * { flex: none; scroll-snap-align: start }
+  .link, .lit { text-shadow: 0 1px 0 #0A1A3A, 1px 0 0 #0A1A3A, -1px 0 0 #0A1A3A, 0 -1px 0 #0A1A3A, 0 0 5px #0A1A3A }
+  .link { font-weight: 600; color: #FFE58A; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; min-height: 44px; padding: 0 4px }
+  /* diagonal title panel from the Mode Select banners */
+  .slab { clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%) }
+  .mark { position: relative; display: inline-grid; place-items: center; width: 1.62em; height: 1.62em } .mark.u1, .mark.u2 { border: 2px solid #FFA596; border-radius: 50%; color: #FFA596 } .mark.o1, .mark.o2 { border: 2px solid #BBD9FF } .mark.u2, .mark.o2 { outline: 2px solid currentColor; outline-offset: 1.5px; scale: .86 }
+  .pop { animation: pop .22s ease-out } @keyframes pop { from { transform: scale(.82) } 60% { transform: scale(1.07) } }
+  .step4 { animation: step .62s steps(4) infinite } .step6 { animation: step 1s steps(6) 1 } @keyframes step { to { background-position-x: var(--w) } }
+  .hop { animation: hop .42s ease-out 2 } @keyframes hop { 40% { transform: translateY(-14px) } }
+  .shake { animation: shake .4s steps(4) 2 } @keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+  .rise { animation: rise .2s ease-out } @keyframes rise { from { transform: translateY(26px); opacity: .3 } }
+  .bob { animation: bob .5s steps(2) 3 } @keyframes bob { 50% { transform: translateY(-5px) } }
+  /* logo reveal: fairways, flags, laurels, trophy, shield, GOLFFELLAS, THE INVITATIONAL, then the ball leads its trail */
+  .reveal { position: relative; aspect-ratio: 960 / 551 } .reveal img { position: absolute; inset: 0; width: 100%; height: 100%; animation: lift .4s both cubic-bezier(.2, 1.3, .4, 1) }
+  .reveal img:nth-child(4) { animation-name: fanl; transform-origin: 40% 36% } .reveal img:nth-child(5) { animation-name: fanr; transform-origin: 60% 36% } .reveal img:nth-child(6) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, 1.9, .4, 1) } .reveal img:nth-child(7) { animation-name: grow; transform-origin: 50% 65% } .reveal img:nth-child(8) { animation-name: fall; animation-duration: .3s }
+  .reveal img:nth-child(10), .reveal img:nth-child(11) { animation-duration: .4s; animation-timing-function: linear } .reveal img:nth-child(10) { animation-name: trail } .reveal img:nth-child(11) { animation-name: roll }
+  @keyframes lift { from { transform: translateY(12%); opacity: 0 } } @keyframes fanl { from { transform: translateX(6%) rotate(25deg); opacity: 0 } } @keyframes fanr { from { transform: translateX(-6%) rotate(-25deg); opacity: 0 } } @keyframes grow { from { transform: scale(.6); opacity: 0 } } @keyframes fall { from { transform: translateY(-30%); opacity: 0 } }
+  @keyframes trail { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } } @keyframes roll { 0% { transform: translateX(-72%); opacity: 0 } 10% { opacity: 1 } }
+  .onair { animation: onair 1.1s steps(1) infinite } @keyframes onair { 50% { opacity: .15 } }
+  .grass { background: url(/art/ui/grass.webp) repeat-x; background-size: 108px 56px; image-rendering: pixelated }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }

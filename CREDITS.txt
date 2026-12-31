@@ -1,0 +1,8 @@
+A MEXGAMING app. Golfers, logo, banners, items and the Arizona course view: GOLFFELLAS and GOLFFELLAS World Tour art, owned by MexGaming.
+Medals, tap and k- and sp- sounds: Kenney (kenney.nl), CC0, and finktheartist (MIT), from GOLFFELLAS World Tour.
+hap- sounds: HAP 8-Bit SFX & Music Pack V2 (Hunter Audio Production), used under the pack license. Not for resale or reuse on their own.
+Confetti, firework and splash: pixelfx by Patch and Hugo Duprez, MIT. Other pixel effects: PVFX Foundry, CC0.
+Page dissolve: original code, idea from Universal Transition Shader (cashew-olddew).
+Fonts: Lilita One, Barlow, Barlow Condensed (SIL Open Font License).
+Course photos: from the trip itinerary, not licensed for reuse.
+Course maps: (c) OpenStreetMap contributors, Open Database License. Aerial photos (NAIP) and elevation (3DEP): U.S. Geological Survey, public domain. Wind: Open-Meteo.com, CC BY 4.0.

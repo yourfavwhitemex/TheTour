@@ -1,0 +1,23 @@
+import { Component, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import '@fontsource/barlow/latin-500.css'
+import '@fontsource/barlow/latin-600.css'
+import '@fontsource/barlow-condensed/latin-600.css'
+import '@fontsource/barlow-condensed/latin-700.css'
+import '@fontsource/barlow-condensed/latin-700-italic.css'
+import '@fontsource/lilita-one/latin-400.css'
+import './styles.css'
+import { App } from './App'
+import { listen } from './ui/fx'
+import { adoptCharacters, boot, toast } from './store/store'
+import { refreshCharacters } from './data/characters'
+/** Scores are already saved on the phone, so a broken screen only ever needs a reload. */
+class Safety extends Component<{ children: ReactNode }, { bad: boolean }> {
+  state = { bad: false }
+  static getDerivedStateFromError() { return { bad: true } }
+  render() { return this.state.bad ? <div className="mow grid min-h-dvh place-content-center gap-4 px-6 text-center text-cream"><h1 className="text-[28px]">This screen stopped working</h1><p>Your scores are saved on this phone.</p><button className="btn gold" onClick={() => { location.hash = 'home'; location.reload() }}>Reload</button></div> : this.props.children }
+}
+listen()
+createRoot(document.getElementById('root')!).render(<Safety><App /></Safety>)
+boot().then(refreshCharacters).then(adoptCharacters).catch(e => { console.error(e); toast('Could not open your saved trips. Reload to try again.', 'bad') })
+if ('serviceWorker' in navigator && !(window as any).claude && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('./sw.js').catch(() => {})

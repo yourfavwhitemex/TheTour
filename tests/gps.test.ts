@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { COURSES } from '../src/data/courses'
+import { audit, centroid, dist, greenOf, greenYards, hazards, hasTee, holeOf, inside, length, mapFor, toLL, toXY, unpack, withEdits, alongWay, wayAhead, type CourseMap, type P } from '../src/gps/geo'
+import { step, onHole } from '../src/gps/track'
+import { toLine } from '../src/gps/geo'
+import { bagStats, clubFor, sideMiss, type Shot } from '../src/gps/clubs'
+import { fit, lens, toScreen, toWorld } from '../src/gps/draw'
+const M = Object.fromEntries(['grass-clippings', 'desert-canyon', 'sunridge-canyon', 'southern-dunes'].map(k => [k, unpack(JSON.parse(readFileSync(`public/gps/${k}.json`, 'utf8')))])) as Record<string, CourseMap>
+/** Vincenty's formula on the WGS84 ellipsoid: the reference every yardage is checked against. */
+function vincenty([a1, o1]: P, [a2, o2]: P) { const R = Math.PI / 180, a = 6378137, f = 1 / 298.257223563, b = a * (1 - f), L = (o2 - o1) * R, U1 = Math.atan((1 - f) * Math.tan(a1 * R)), U2 = Math.atan((1 - f) * Math.tan(a2 * R)); let l = L, s = 0, c = 0, g = 0, A = 0, m = 0; for (let i = 0; i < 100; i++) { s = Math.hypot(Math.cos(U2) * Math.sin(l), Math.cos(U1) * Math.sin(U2) - Math.sin(U1) * Math.cos(U2) * Math.cos(l)); if (!s) return 0; c = Math.sin(U1) * Math.sin(U2) + Math.cos(U1) * Math.cos(U2) * Math.cos(l); g = Math.atan2(s, c); const q = Math.cos(U1) * Math.cos(U2) * Math.sin(l) / s; A = 1 - q * q; m = c - 2 * Math.sin(U1) * Math.sin(U2) / A; const C = f / 16 * A * (4 + f * (4 - 3 * A)), n = L + (1 - C) * f * q * (g + C * s * (m + C * c * (-1 + 2 * m * m))); if (Math.abs(n - l) < 1e-12) break; l = n } const u = A * (a * a - b * b) / (b * b), B = u / 1024 * (256 + u * (-128 + u * (74 - 47 * u))), K = 1 + u / 16384 * (4096 + u * (-768 + u * (320 - 175 * u))); return b * K * (g - B * s * (m + B / 4 * c * (-1 + 2 * m * m))) * 1.0936132983 }
+describe('real distances', () => {
+  it('match the true earth distance to within a foot over 600 yards, on all four courses', () => { for (const m of Object.values(M)) for (const h of m.holes) { const a = h.line[0], b = h.line[h.line.length - 1]; expect(Math.abs(dist(a, b) - vincenty(toLL(m, a), toLL(m, b)))).toBeLessThan(.34) } })
+  it('coordinates survive the round trip', () => { const m = M['southern-dunes'], p: P = [321.5, -210.25], q = toXY(m, toLL(m, p)); expect(dist(p, q)).toBeLessThan(1e-6) })
+  it('every numbered hole ends on its own green, and lengths agree with the scorecard', () => {
+    for (const c of COURSES) { const m = M[mapFor(c.name)!], far = Math.max; for (const h of m.holes) { const g = greenOf(m, h.n)!; expect(dist(h.line[h.line.length - 1], centroid(g.r))).toBeLessThan(15); if (m.id !== 'grass-clippings') { const lo = Math.min(...c.tees.map(t => t.yards[h.n - 1])), hi = far(...c.tees.map(t => t.yards[h.n - 1])); expect(length(h.line)).toBeGreaterThan(lo - 30); expect(length(h.line)).toBeLessThan(hi + 50) } } } })
+  it('says so when a hole is not mapped instead of making one up', () => { const m = M['grass-clippings']; expect(m.holes.map(h => h.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 18]); expect(audit(m, 12)).toEqual({ ok: false, notes: ['Not numbered on the map yet'] }); expect(greenOf(m, 12)).toBeNull(); expect(audit(M['desert-canyon'], 3).notes[0]).toMatch(/traced from an aerial/); for (const k of ['desert-canyon', 'sunridge-canyon', 'southern-dunes']) expect(M[k].holes.length).toBe(18) })
+})
+describe('rangefinder', () => {
+  const sq: P[] = [[-10, 100], [10, 100], [10, 130], [-10, 130]]
+  it('front, center and back lie on the approach line', () => { expect(greenYards(sq, [0, 0])).toEqual({ front: 100, center: 115, back: 130 }); const side = greenYards(sq, [115, 115]); expect(side.front).toBeCloseTo(105); expect(side.back).toBeCloseTo(125); expect(greenYards(sq, [0, 110]).front).toBe(0) })
+  it('front < center < back from every tee', () => { for (const m of Object.values(M)) for (const h of m.holes) { const y = greenYards(greenOf(m, h.n)!.r, h.line[0]); expect(y.front).toBeLessThan(y.center); expect(y.center).toBeLessThan(y.back); expect(y.back - y.front).toBeLessThan(65) } })
+  it('bunkers and water: carry is past the front edge, and things behind you drop off', () => { let n = 0; for (const m of Object.values(M)) for (const h of m.holes) { const all = hazards(m, h.n, h.line[0]); n += all.length; all.forEach(x => expect(x.carry).toBeGreaterThan(x.start)); const c = centroid(greenOf(m, h.n)!.r); expect(hazards(m, h.n, c).filter(x => x.start > 60)).toEqual([]) } expect(n).toBeGreaterThan(150); expect(hazards(M['southern-dunes'], 18, holeOf(M['southern-dunes'], 18)!.line[0]).some(x => x.kind === 'water')).toBe(true) })
+  it('a landing spot is exactly as far as asked, even around a bend', () => { const m = M['sunridge-canyon'], h = holeOf(m, 3)!, w = wayAhead(h.line, h.line[0]); expect(dist(h.line[0], alongWay(w, 240))).toBeCloseTo(240, 1) })
+  it('screen and map agree both ways in every view', () => { const m = M['southern-dunes']; for (const v of ['tour', 'photo', 'map'] as const) { const l = lens(fit(m, 5, 390, 844, null, v), 390, 844, v), p = holeOf(m, 5)!.line[1]; expect(dist(p, toWorld(l, toScreen(l, p)))).toBeLessThan(1e-6); expect(toScreen(l, centroid(greenOf(m, 5)!.r))[1]).toBeLessThan(toScreen(l, holeOf(m, 5)!.line[0])[1]) } })
+})
+describe('position', () => {
+  const fix = (x: number, y: number, t: number, acc = 5) => ({ xy: [x, y] as P, acc, at: t * 1000 })
+  it('yardage uses the real fix, not the smoothed drawing', () => { let s = step(null, fix(0, 0, 0)); s = step(s, fix(1.5, 0, 1)); expect(s.at).toEqual([1.5, 0]); expect(s.shown).toEqual([0, 0]); expect(s.motion).toBe('still') })
+  it('ignores a wild jump, but believes it if it keeps happening', () => { let s = step(null, fix(0, 0, 0)); s = step(s, fix(200, 0, 1)); expect(s.at).toEqual([0, 0]); s = step(s, fix(201, 0, 2)); s = step(s, fix(201, 0, 3)); s = step(s, fix(202, 0, 4)); expect(s.at[0]).toBe(202) })
+  it('tells walking from riding, and faces the right way', () => { let a = step(null, fix(0, 0, 0)), b = a; for (let t = 1; t < 15; t++) { a = step(a, fix(t * 1.5, 0, t)); b = step(b, fix(0, t * 6, t)) } expect(a.motion).toBe('walk'); expect(a.heading).toBeCloseTo(90, 0); expect(b.motion).toBe('cart'); expect(Math.min(b.heading, 360 - b.heading)).toBeLessThan(2) })
+  it('moves on to the next hole at the next tee', () => { const m = M['southern-dunes'], L = m.holes.map(h => ({ n: h.n, line: h.line })); expect(onHole(L, holeOf(m, 1)!.line[1], 1, toLine)).toBe(1); expect(onHole(L, holeOf(m, 2)!.line[0], 1, toLine)).toBe(2) })
+})
+describe('map fixes', () => {
+  it('a picked green numbers the hole, a tee completes it, and reset puts it back', () => { const m = M['grass-clippings'], a = withEdits(m, { use: { 10: 0 } }); expect(audit(a, 10).ok).toBe(true); expect(hasTee(holeOf(a, 10))).toBe(false); const tee = toLL(m, [centroid(m.green[0].r)[0] + 128, centroid(m.green[0].r)[1]]), b = withEdits(m, { use: { 10: 0 }, tee: { 10: tee } }); expect(length(holeOf(b, 10)!.line)).toBeCloseTo(128, 1); expect(withEdits(m, {})).toBe(m); expect(m.holes.length).toBe(10) })
+  it('removes a wrong bunker', () => { const m = M['southern-dunes']; expect(withEdits(m, { gone: ['sand3'] }).sand.length).toBe(m.sand.length - 1) })
+})
+const S = (club: string, yards: number, o: Partial<Shot> = {}): Shot => ({ id: club + yards + Math.random(), trip_id: 't', round_id: 'r', player_id: 'p', hole: 1, club, from_at: [33, -112], to_at: [33, -112], yards, lie: 'fairway', target: null, hit_at: '2027-01-15T10:00:00Z', ...o })
+describe('caddie', () => {
+  const bag = bagStats({ id: 'p', trip_id: 't', player_id: 'p', spots: [], clubs: { dr: 245, '3w': 220, '5i': 175, '7i': 150, '9i': 125, pw: 110, sw: 80 } }, [])
+  it('learns real distances and ignores the topped one', () => { const b = bagStats({ id: 'p', trip_id: 't', player_id: 'p', spots: [], clubs: { '7i': 150 } }, [S('7i', 160), S('7i', 162), S('7i', 158), S('7i', 60)]); expect(b[0].yards).toBe(155); expect(b[0].source).toBe('both') })
+  it('names one club for the distance, from standard numbers until yours are in', () => { const f = { green: false, tee: false }; expect(clubFor(200, [], f).name).toBe('5 wood'); expect(clubFor(150, [], f).name).toBe('7 iron'); expect(clubFor(410, [], f).name).toBe('3 wood'); expect(clubFor(410, [], { green: false, tee: true }).name).toBe('Driver'); expect(clubFor(8, [], { green: true, tee: false }).name).toBe('Putter'); expect(clubFor(40, [], f).name).toBe('Lob wedge'); expect(clubFor(150, bag, f).name).toBe('7 iron'); expect(clubFor(172, bag, f).name).toBe('5 iron') })
+  it('knows left from right', () => { expect(sideMiss({ from_at: [33, -112], target: [33.001, -112], to_at: [33.001, -111.9999] })!).toBeGreaterThan(8); expect(sideMiss({ from_at: [33, -112], target: [33.001, -112], to_at: [33.001, -112.0001] })!).toBeLessThan(-8) })
+  it('greens hold their own middle', () => { for (const m of Object.values(M)) m.green.forEach(g => expect(inside(g.r, centroid(g.r))).toBe(true)) })
+})
