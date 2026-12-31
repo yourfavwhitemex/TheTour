@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright, expect
 def ok(s): print('  ok ',s,flush=True)
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True,service_workers='block'); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)[:300]))
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True,service_workers='block'); c.add_init_script("try{localStorage.setItem('gf-who','1')}catch(e){}"); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)[:300]))
     shot=lambda n:g.screenshot(path=f'/tmp/{n}.png'); bt=lambda n,exact=True:g.get_by_role('button',name=n,exact=exact); dg=lambda:g.get_by_role('dialog')
     def go(r): g.evaluate(f"location.hash='{r}'"); g.wait_for_timeout(400)
     g.goto('http://127.0.0.1:4173/'); g.wait_for_timeout(700); shot('p-splash') ; g.wait_for_selector('nav'); go('more'); shot('p-more'); go('more-trips'); bt('Try it with sample scores').click(); g.wait_for_timeout(500); go('home'); shot('p-home')

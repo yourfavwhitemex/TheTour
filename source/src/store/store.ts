@@ -58,7 +58,7 @@ export function view(): TripView | null {
   }
   const names = new Map([...rows.players.values()].map(p => [p.id, p])), cards = buildCards(d), res = computeAll(d, cards), me = state.me[trip.id] ?? null
   const events = buildEvents(d, cards, res), trash = trip.settings.trash_talk !== false, short = (id: string) => { const p = names.get(id); return p ? p.nickname || p.name : 'Someone' }
-  const v: TripView = { ...d, events, badges: buildBadges(d, cards, res, events), archives: of('archives').sort((a, b) => b.saved_at.localeCompare(a.saved_at)), shots: of('shots'), bags: of('bags'), maps: of('maps'), trash, line: e => say(e, short, trash), cards, results_live: res, ledger: buildLedger(d, res), projected: buildLedger(d, res, 'projected'), meId: me, isAdmin: !!me && names.get(me)?.role === 'admin', player: id => names.get(id) }
+  const v: TripView = { ...d, events, badges: buildBadges(d, cards, res, events), archives: of('archives').sort((a, b) => b.saved_at.localeCompare(a.saved_at)), shots: of('shots'), bags: of('bags'), maps: of('maps'), trash, line: e => say(e, short, trash), cards, results_live: res, ledger: buildLedger(d, res), projected: buildLedger(d, res, 'projected'), meId: me, isAdmin: !!me && (isLocal(trip.id) || names.get(me)?.role === 'admin'), player: id => names.get(id) }
   memo = { key, view: v }; return v
 }
 export const useTrip = () => { useStore(); return view() }
@@ -243,6 +243,7 @@ export function forgetTrip(id: string) {
 export async function goLive(changes: Change[], adminId: string, pin: string): Promise<void> {
   if (changes.some(c => c.table === 'rounds' && (c.row as any).status === 'locked')) throw new Error('Reopen the locked rounds first, then put the trip online.')
   await remote.signIn()
+  changes = changes.map(c => c.table === 'players' ? { ...c, row: { ...c.row, role: c.row.id === adminId ? 'admin' : 'player' } } as Change : c)
   const trip = changes.find(c => c.table === 'trips')!.row as any, admin = changes.find(c => c.table === 'players' && c.row.id === adminId)!.row as any
   const r = await remote.rpc('create_trip', { p_trip: trip, p_admin: admin, p_pin: pin })
   addLocalTrip(changes.filter(c => c.table !== 'audit_log')); const t = rows.trips.get(trip.id)!; rows.trips.set(trip.id, { ...t, join_code: r.join_code, invite_token: r.invite_token })

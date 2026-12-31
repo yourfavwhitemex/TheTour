@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { Who, askedWho } from './Who'
 import type { TripView } from '../store/store'
 import type { Round } from '../engine/types'
 import { useStore, isLocal } from '../store/store'
@@ -37,11 +39,13 @@ export function Home({ v }: { v: TripView }) {
   const todo: [string, string, string][] = v.isAdmin ? [
     ...(noHcp ? [[`Add ${noHcp} handicap${noHcp > 1 ? 's' : ''}`, 'Net scores need them', 'more-players']] as any : []), ...(!noHcp && unlocked ? [['Lock handicaps', 'Freeze them for the money games', 'more-players']] as any : []),
     ...(isLocal(t.id) && !t.settings.sample ? [[liveMode ? 'Put this trip online' : 'Connect everyone’s phones', liveMode ? 'It is only on this phone right now' : 'Right now scores stay on this phone', 'more-invite']] as any : [])] : []
+  const [who, setWho] = useState(() => isLocal(t.id) && !t.settings.sample && !askedWho())
   const hero = t.cover === LOGO || t.cover?.includes('key.webp') ? null : src(t.cover)
   return <>
     <header className="relative overflow-hidden text-cream">
       <div className="relative">
         {hero ? <><img alt="" className="h-[clamp(340px,54vh,500px)] w-full object-cover object-[50%_2%] md:h-[520px]" src={hero} /><div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-pine/80 to-transparent md:hidden" /></> : <div className="grid place-items-center px-5 pb-12 pt-[calc(26px+env(safe-area-inset-top))]"><LogoIntro /></div>}
+        {me && <button aria-label={`You are ${me.name}. Change`} onClick={() => setWho(true)} className="absolute left-4 top-[calc(12px+env(safe-area-inset-top))] z-10 grid justify-items-center"><Avatar p={me} size={48} className="!ring-[3px] !ring-[#FFD84A]" /><span className="sport -mt-2 rounded-md bg-pine px-1.5 py-0.5 text-[11px] leading-none text-white">YOU</span></button>}
         <button aria-label={`Updates${unread ? `, ${unread} new` : ''}`} onClick={() => go('feed')} className="absolute right-4 top-[calc(12px+env(safe-area-inset-top))] grid h-12 w-12 place-items-center rounded-full bg-pine/85"><Icon n="bell" />{unread > 0 && <span className="num absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-flag px-1 text-[15px]">{unread > 99 ? '99+' : unread}</span>}</button>
       </div>
       <div className="mow relative -mt-5 border-y-[3px] border-gold"><div className="mx-auto flex max-w-[1180px] items-end justify-between gap-4 px-4 py-4">
@@ -49,6 +53,7 @@ export function Home({ v }: { v: TripView }) {
         {days > 0 && <div className="flex-none text-center"><div className="num text-[50px] italic text-[#FFD84A]">{days}</div><div className="text-[15px] leading-tight">{days === 1 ? 'day to go' : 'days to go'}</div></div>}
       </div></div>
     </header>
+    {who && <Who v={v} onClose={() => setWho(false)} />}
     <main className="mx-auto grid max-w-[1180px] gap-6 px-4 pt-5 md:grid-cols-2 md:gap-8">
       {over && <button className="plate !border-gold flex items-end justify-between gap-2 px-4 text-left md:col-span-2" onClick={() => go('awards')}><span className="py-4"><span className="block font-club text-[25px]">The awards are ready</span><span className="block text-smoke">Podium, badges and everyone’s report card</span></span><img alt="" src="art/ui/laurel-right.webp" className="my-3 h-20" /></button>}
       <div className="grid content-start gap-6">

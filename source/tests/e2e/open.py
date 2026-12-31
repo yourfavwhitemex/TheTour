@@ -8,7 +8,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 S=http.server.ThreadingHTTPServer(('localhost',4197),H); threading.Thread(target=S.serve_forever,daemon=True).start()
 def ok(s): print('  ok ',s,flush=True)
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); c=b.new_context(viewport={'width':390,'height':844}); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)[:200])); U='http://localhost:4197/'
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); c=b.new_context(viewport={'width':390,'height':844}); c.add_init_script("try{localStorage.setItem('gf-who','1')}catch(e){}"); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)[:200])); U='http://localhost:4197/'
     g.goto(U); g.wait_for_selector('nav'); assert g.locator('.reveal').count()==0; g.wait_for_function("navigator.serviceWorker.controller",timeout=30000); ok('first visit, then the offline copy installs')
     g.goto(U); g.wait_for_selector('nav'); g.locator('.reveal').wait_for(timeout=4000); g.wait_for_timeout(700); g.screenshot(path='/tmp/o-reveal.png'); ok('second visit plays the logo')
     c.set_offline(True); t=time.time(); g.goto(U+'?join=x'); g.wait_for_selector('nav,h1'); g.goto(U); g.wait_for_selector('nav'); ok(f'opens with no signal'); c.set_offline(False)

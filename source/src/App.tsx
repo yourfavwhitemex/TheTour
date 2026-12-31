@@ -1,3 +1,4 @@
+import { liveMode } from './store/remote'
 import { Suspense, lazy, useEffect } from 'react'
 import { announceNews } from './store/store'
 import { last } from './store/actions'
@@ -23,6 +24,8 @@ export function App() {
   useEffect(() => { scrollTo(0, 0) }, [route, s.tripId])
   if (!s.ready) return <Splash />
   if (!v) return <>{s.tripId && s.me[s.tripId] ? <div className="mow grid min-h-dvh place-content-center gap-4 px-6 text-center text-cream"><img alt="GOLFFELLAS" src="art/ui/logo.webp" className="mx-auto w-64" /><p>{s.online ? 'Getting your trip' : 'You need signal the first time. Trying again.'}</p></div> : <Start />}<Toasts /></>
+  // an invite link, or More > Join with a code, wins over whatever trip this phone already has
+  if (liveMode && (route === 'join' || new URLSearchParams(location.search).has('join'))) return <><Start back={() => { history.replaceState(null, '', location.pathname); go('home'); location.reload() }} /><Toasts v={v} /></>
   if (route === 'gps') return <Suspense fallback={<Splash />}><Gps v={v} />{s.conflicts[0] && <Clash v={v} c={s.conflicts[0]} left={s.conflicts.length} />}<Toasts v={v} /></Suspense>
   const wait = pendingCount(), shared = !isLocal(v.trip.id)
   return <div className="page">

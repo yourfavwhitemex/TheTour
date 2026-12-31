@@ -5,7 +5,7 @@ B='http://127.0.0.1:4173/'; O='/tmp/'
 def ok(m): print('  ok ',m)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); errs=[]
-    c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True); g=c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.set_default_timeout(8000)
+    c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True); c.add_init_script("try{localStorage.setItem('gf-who','1')}catch(e){}"); g=c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.set_default_timeout(8000)
     go=lambda h:(g.evaluate(f"location.hash='{h}'"),g.wait_for_timeout(350)); bt=lambda n,**k:g.get_by_role('button',name=n,**k); dg=lambda:g.get_by_role('dialog').last; shot=lambda n,**k:g.screenshot(path=O+n+'.png',**k)
     g.goto(B); g.wait_for_selector('nav')
     # the real trip first: money board, games, foursomes, characters
