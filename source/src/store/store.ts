@@ -148,15 +148,18 @@ export async function flush(): Promise<void> {
 }
 export async function sync(): Promise<void> {
   const t = state.tripId; if (isLocal(t) || !t || !state.me[t]) return
+  let n = 0
   try {
-    const ck = 'cursor:' + t, first = !cursors[t], since = cursors[t] ? new Date(Date.parse(cursors[t]) - 15000).toISOString() : null; let max = cursors[t] ?? '', n = 0
+    const ck = 'cursor:' + t, first = !cursors[t], since = cursors[t] ? new Date(Date.parse(cursors[t]) - 15000).toISOString() : null; let max = cursors[t] ?? ''
     for (const table of TABLES) {
       if (table === 'photos') continue
-      for (const r of await remote.pull(table, t, since)) { if (applyServer(table, r, first)) n++; if (!max || Date.parse(r.updated_at) > Date.parse(max)) max = r.updated_at }
+      const was = n; for (const r of await remote.pull(table, t, since)) { if (applyServer(table, r, first)) n++; if (!max || Date.parse(r.updated_at) > Date.parse(max)) max = r.updated_at }
+      if (n > was && !first) bump()   // show each piece as it lands: the next one may hang in a dead zone
     }
     if (first && !rows.trips.get(t)) { toast('You no longer have access to this trip. Ask the admin, then join again.', 'bad'); return }
     cursors[t] = max; void meta(ck, max); set({ online: true, lastSync: Date.now(), tick: n ? state.tick + 1 : state.tick })
-  } catch (e) { set({ online: false }); console.warn('pull', e); clearTimeout(retry); retry = setTimeout(() => { void sync() }, 8000); return }
+  } catch (e) { set({ online: false, tick: n ? state.tick + 1 : state.tick }); console.warn('pull', e);   // signal died part way: still show what did arrive
+    clearTimeout(retry); retry = setTimeout(() => { void sync() }, 8000); return }
   await flush()
 }
 const cursors: Record<string, string> = {}

@@ -84,6 +84,13 @@ describe('incomplete rounds', () => {
   it('refunds when nobody finishes', () => { const d = load(); scratch(d); d.rounds.forEach(r => { r.status = 'locked' }); const r = computeScope(d, comp(d, 'net_tournament'), 'trip'); expect(sum(r.refunds)).toBe(24000); expect(r.refunds[d.players[0].id]).toBe(2000) })
   it('leaves out players with no handicap in a net game', () => { const d = load(); play(d, 1, 0); const r = computeScope(d, comp(d, 'net_tournament'), 'trip'); expect(r.lines.find(l => l.playerId === d.players[0].id)!.detail).toBe('Needs a handicap') })
 })
+describe('foursomes', () => {
+  it('can be shuffled mid-round without moving a score, a handicap or a cent', () => {
+    const { changes } = arizonaTrip(true), d: any = { audit_log: [] }; for (const t of ['players', 'courses', 'rounds', 'groups', 'round_players', 'scores', 'competitions', 'entries', 'ctp_marks', 'results', 'payments', 'expenses']) d[t] = changes.filter(c => c.table === t).map(c => structuredClone(c.row)); d.trip = changes.find(c => c.table === 'trips')!.row
+    const all = () => { const cards = buildCards(d); return JSON.stringify([[...cards.values()].map(c => [c.playerId, c.round.id, c.gross, c.net, c.playingHcp, c.netToPar]).sort(), computeAll(d, cards).map(r => [r.comp.id, r.scope, r.payouts, r.refunds, r.pool, r.prizes.map(p => [p.key, p.winners, p.cents])])]) }
+    const was = all(); expect(d.scores.length).toBeGreaterThan(300); d.round_players.forEach((x: any, i: number) => { x.group_no = (i * 7) % 3 + 1 }); expect(all()).toBe(was)
+  })
+})
 describe('closest to the pin', () => {
   const setup = () => { const d = load(); scratch(d); return { d, c: comp(d, 'closest_pin'), s: d.rounds[1].id } } // Desert Canyon par 3s: 2, 8, 13, 16
   it('finds every par 3 and splits the pot', () => {

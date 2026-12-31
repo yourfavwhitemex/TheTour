@@ -8,7 +8,7 @@ import '@fontsource/barlow-condensed/latin-700-italic.css'
 import '@fontsource/lilita-one/latin-400.css'
 import './styles.css'
 import { App } from './App'
-import { listen } from './ui/fx'
+import { listen, opening } from './ui/fx'
 import { adoptCharacters, boot, toast } from './store/store'
 import { refreshCharacters } from './data/characters'
 /** Drops the saved copy of the app, never the scores, and loads it new. */
@@ -21,7 +21,7 @@ class Safety extends Component<{ children: ReactNode }, { bad: boolean }> {
 }
 listen()
 createRoot(document.getElementById('root')!).render(<Safety><App /></Safety>)
-boot().catch(e => { console.error(e); toast('Could not open your saved trips. Reload to try again.', 'bad') })
+boot().then(opening).catch(e => { console.error(e); toast('Could not open your saved trips. Reload to try again.', 'bad') })
 /** Everything the first screen doesn't need waits until it is up: new golfers from World Tour, then the offline copy. */
 const later = (f: () => void) => { const g = () => setTimeout(f, 3500); if (document.readyState === 'complete') g(); else addEventListener('load', g) }
 later(() => { void refreshCharacters().then(adoptCharacters).catch(() => {}) })

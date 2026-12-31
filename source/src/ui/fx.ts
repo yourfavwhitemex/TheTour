@@ -6,20 +6,28 @@ const calm = () => !fxOn.effects || matchMedia('(prefers-reduced-motion: reduce)
 // ---------- sounds ----------
 /** name: file, volume, speed */
 const SFX = { tap: ['hap-select', .22, 1.25], tab: ['k-door', .4, 1.1], open: ['hap-start', .22, 1], up: ['tap', .8, 1.08], down: ['tap', .8, .86], on: ['k-pickup', .35, 1.2], off: ['sp-off', .45, 1], good: ['hap-check', .3, 1], bad: ['k-bump', .5, 1], dot: ['k-pickup', .4, 1], measured: ['k-count', .45, 1.2],
-  track: ['sp-arm', .4, 1.2], land: ['hap-land', .5, 1], cup: ['hap-drop', .55, 1], birdie: ['hap-score', .5, 1], win: ['hap-win', .55, 1], shine: ['hap-shine', .45, 1], medal: ['k-medal', .5, 1], hot: ['k-boost', .5, 1], crash: ['k-crash', .6, .9], sad: ['sp-tilt', .45, 1], path: ['k-path', .5, 1] } as const
+  track: ['sp-arm', .4, 1.2], land: ['hap-land', .5, 1], cup: ['hap-drop', .55, 1], birdie: ['hap-score', .5, 1], win: ['hap-win', .55, 1], shine: ['hap-shine', .45, 1], medal: ['k-medal', .5, 1], hot: ['k-boost', .5, 1], crash: ['k-crash', .6, .9], sad: ['sp-tilt', .45, 1], path: ['k-path', .5, 1], opening: ['opening', .5, 1] } as const
 export type Sound = keyof typeof SFX
-let ctx: AudioContext | null = null, soft: ReturnType<typeof setTimeout> | undefined; const buf = new Map<string, Promise<AudioBuffer | null>>(), lastAt = new Map<string, number>()
+let ctx: AudioContext | null = null, fanfare: 'later' | 'ready' | 'done' = 'later', hush = 0, soft: ReturnType<typeof setTimeout> | undefined; const buf = new Map<string, Promise<AudioBuffer | null>>(), lastAt = new Map<string, number>()
 const load = (f: string) => { let p = buf.get(f); if (!p) { p = fetch(`sfx/${f}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx!.decodeAudioData(a)).catch(() => { buf.delete(f); return null }); buf.set(f, p) } return p }
 export function sound(n: Sound) {
   clearTimeout(soft); if (!fxOn.sound || !ctx || ctx.state !== 'running') return
-  const [f, vol, rate] = SFX[n], t = performance.now(); if (t - (lastAt.get(n) ?? -999) < 70) return; lastAt.set(n, t)
-  void load(f).then(b => { if (!b || !ctx || performance.now() - t > 400) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(ctx.destination); s.start() })
+  const [f, vol, rate] = SFX[n], t = performance.now(); if (n !== 'opening' && t < hush) return; if (t - (lastAt.get(n) ?? -999) < 70) return; lastAt.set(n, t)
+  void load(f).then(b => { if (!b || !ctx || performance.now() - t > (n === 'opening' ? 2500 : 400)) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(ctx.destination); s.start() })
+}
+/** Once each time the app is opened. Installed apps on Android may play it right away; everywhere else phones hold sound back until the first tap, so it plays then. */
+const play = () => { if (fanfare !== 'ready' || ctx?.state !== 'running') return; fanfare = 'done'; try { sessionStorage.setItem('gf-open', '1') } catch { /* may play twice */ } hush = performance.now() + 700; sound('opening') }
+export function opening() {
+  try { if (sessionStorage.getItem('gf-open')) { fanfare = 'done'; return } } catch { /* fine */ }
+  if (!fxOn.sound) { fanfare = 'done'; return }
+  fanfare = 'ready'; try { ctx ??= new AudioContext(); void load('opening'); ctx.addEventListener('statechange', play); play() } catch { /* no sound here */ }
 }
 /** Phones only allow sound after a touch. Plain buttons get a quiet click, unless something better plays for that tap. */
+let warm = false
 export function listen() {
   addEventListener('click', e => {
     if (!fxOn.sound) return
-    try { if (!ctx) { ctx = new AudioContext(); for (const [f] of Object.values(SFX)) void load(f) } if (ctx.state !== 'running') void ctx.resume() } catch { return }
+    try { ctx ??= new AudioContext(); if (!warm) { warm = true; for (const [f] of Object.values(SFX)) void load(f) } if (ctx.state !== 'running') void ctx.resume(); else play() } catch { return }
     const b = (e.target as Element | null)?.closest?.('button,[role=button],label.btn') as HTMLButtonElement | null; if (!b || b.disabled) return
     const sw = b.getAttribute('role') === 'switch' ? b.getAttribute('aria-checked') === 'true' ? 'off' : 'on' : null; clearTimeout(soft); soft = setTimeout(() => sound(sw ?? (b.closest('nav') ? 'tab' : 'tap')), 0)
     if (b.classList.contains('gold') && b.classList.contains('btn')) { const r = b.getBoundingClientRect(); fx('sparkle', r.right - 16, r.top + 8, 1) }
