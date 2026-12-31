@@ -14,7 +14,7 @@ for (const repo of repos) {
     const id = basename(a.file, '.png'), files = { front: a.full ?? `front/${id}.png`, react: `react/${id}.png`, walk: `walk/${id}.png`, swing: `frontswing/${id}-swing.png` }, sheets = []
     for (const [k, f] of Object.entries(files)) { const src = join(repo, 'sprites', f); if (!existsSync(src)) continue; mkdirSync(join(out, k), { recursive: true }); copyFileSync(src, join(out, k, id + '.png')); sheets.push(k) }
     if (!sheets.includes('front')) continue
-    seen.add(name); list.push({ id, name, sheets })
+    seen.add(name); list.push({ id, name: name === 'Big Jesse' ? 'Chop' : name, sheets })
   }
 }
 writeFileSync(new URL('../src/data/characters.json', import.meta.url), JSON.stringify(list, null, 1) + '\n')

@@ -26,7 +26,7 @@ export async function refreshCharacters(): Promise<void> {
     for (const { name } of roster.golfers as { name: string }[]) {
       const a = atlas.sprites?.[name]; if (!a?.file || list.some(c => c.name === name)) continue
       const id = String(a.file).replace(/^.*\//, '').replace(/\.png$/, ''), art: Record<string, Blob> = {}
-      if (!/^[a-z0-9-]+$/.test(id)) continue
+      if (!/^[a-z0-9-]+$/.test(id) || list.some(c => c.id === id)) continue   // Chop is still Big Jesse in the game
       await Promise.all(Object.entries({ front: a.full ?? `front/${id}.png`, react: `react/${id}.png`, walk: `walk/${id}.png`, swing: `frontswing/${id}-swing.png` }).map(async ([k, f]) => { const r = await fetch(REPO + 'sprites/' + f); if (r.ok) art[k] = await r.blob() }))
       if (!art.front) continue
       const s = { id, name, art }; await write([['meta', 'char:' + id, s]]).catch(() => {}); add(s)

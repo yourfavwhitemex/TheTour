@@ -9,7 +9,7 @@ with sync_playwright() as p:
     def phone():
         c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True); g=c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.set_default_timeout(12000); return c,g
     ca,A=phone(); cb,L=phone()
-    A.goto(B); A.get_by_role('button',name='Start the Arizona trip').click(); d=A.get_by_role('dialog'); expect(d.get_by_text('3 full foursomes')).to_be_visible(); assert d.locator('button[aria-pressed]').count()==15; d.get_by_role('button',name='Next').click(); d.get_by_role('button',name='Big Jesse').click(); d.get_by_label('PIN').fill('1234'); d.get_by_role('button',name='Start the trip').click()
+    A.goto(B); A.get_by_role('button',name='Start the Arizona trip').click(); d=A.get_by_role('dialog'); expect(d.get_by_text('3 full foursomes')).to_be_visible(); assert d.locator('button[aria-pressed]').count()==15; d.get_by_role('button',name='Next').click(); d.get_by_role('button',name='Chop').click(); d.get_by_label('PIN').fill('1234'); d.get_by_role('button',name='Start the trip').click()
     A.wait_for_selector('nav'); expect(A.get_by_role('heading',name='Arizona 2027')).to_be_visible(); A.wait_for_timeout(2500)
     n=sql("select (select count(*)::int from players) p,(select count(*)::int from entries) e,(select count(*)::int from round_players) r,(select count(*)::int from trip_members) m")[0]; assert n=={'p':12,'e':144,'r':48,'m':1},n; assert sql('select count(distinct avatar)::int c from players')[0]['c']==12; ok('trip goes online with 12 different Golffellas, 48 seats, 144 entries')
     tok=sql('select invite_token t, join_code c from trips')[0]
@@ -19,7 +19,7 @@ with sync_playwright() as p:
     L.goto(B+'#home'); L.get_by_role('button',name='You are Load. Change').click(); d=L.get_by_role('dialog'); d.get_by_role('button',name='Weezy',exact=True).click(); d.get_by_label('PIN').fill('4321'); d.get_by_role('button',name='Switch to Weezy').click(); expect(L.get_by_role('button',name='You are Weezy. Change')).to_be_visible(timeout=15000)
     L.get_by_role('button',name='You are Weezy. Change').click(); d=L.get_by_role('dialog'); d.get_by_role('button',name='Load',exact=True).click(); d.get_by_label('PIN').fill('9999'); d.get_by_role('button',name='Switch to Load').click(); expect(d.get_by_text('Wrong PIN')).to_be_visible(); d.get_by_label('PIN').fill('5678'); d.get_by_role('button',name='Switch to Load').click(); expect(L.get_by_role('button',name='You are Load. Change')).to_be_visible(timeout=15000); ok('switching golfers online takes his PIN')
     A.goto(B+'#more-players')
-    for nm,ix in [('Big Jesse','12.4'),('Load','18.7'),('Brandon','+1.5')]: f=A.get_by_label(nm+' Handicap Index'); f.fill(ix); f.press('Enter')
+    for nm,ix in [('Chop','12.4'),('Load','18.7'),('Brandon','+1.5')]: f=A.get_by_label(nm+' Handicap Index'); f.fill(ix); f.press('Enter')
     A.wait_for_timeout(800); assert sql("select handicap_index::float x from players where name='Brandon'")[0]['x']==-1.5; ok('handicaps save, plus handicap included')
     for g in (A,L): g.goto(B+'#scorecard'); g.get_by_role('tab',name='Thursday').click()
     A.get_by_role('button',name='Load, one more').click(); A.get_by_role('button',name='Load, one more').click()

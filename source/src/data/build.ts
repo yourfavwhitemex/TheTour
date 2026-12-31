@@ -8,7 +8,7 @@ export const uid = () => { const a = crypto.getRandomValues(new Uint8Array(12));
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // no 0/O, 1/I/L
 export const makeCode = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALPHABET[b % ALPHABET.length]).join('')
 export interface Change<T extends TableName = TableName> { table: T; row: Partial<Tables[T]> & { id: string } }
-export const CREW: [string, string][] = [['Big Jesse', 'big-jesse'], ['Brandon', 'brandon'], ['Load', 'load'], ['Eric', 'eric'], ['Weezy', 'weezy'], ['Lil Jesse', 'lil-jesse'], ['Max', 'max'], ['Matt', 'matt'], ['Pablo', 'pablo'], ['Jerald', 'jerald'], ['Zach', 'zach'], ['Curtis', 'curtis']]
+export const CREW: [string, string][] = [['Chop', 'big-jesse'], ['Brandon', 'brandon'], ['Load', 'load'], ['Eric', 'eric'], ['Weezy', 'weezy'], ['Lil Jesse', 'lil-jesse'], ['Max', 'max'], ['Matt', 'matt'], ['Pablo', 'pablo'], ['Jerald', 'jerald'], ['Zach', 'zach'], ['Curtis', 'curtis']]
 export interface Pick { name: string; avatar: string }
 
 /** Mix the groups day to day: search for the draw where the fewest pairs ride together twice. */

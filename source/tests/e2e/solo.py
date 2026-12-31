@@ -79,7 +79,7 @@ with sync_playwright() as p:
     go('more-players'); bt('Add a player').click(); dg().get_by_label('Name',exact=True).fill('Tony'); dg().get_by_role('button',name='Add player').click(); expect(g.get_by_text('Tony',exact=True).first).to_be_visible(); ok('add a player')
     go('more-export'); 
     with g.expect_download() as d: bt('Scores spreadsheet').click()
-    t=open(d.value.path()).read(); assert t.count('\n')>=48 and 'Putts' in t and 'Big Jesse' in t; ok('scores export')
+    t=open(d.value.path()).read(); assert t.count('\n')>=48 and 'Putts' in t and 'Chop' in t; ok('scores export')
     go('more-trips'); bt('Plan a new trip').click(); dg().get_by_label('Trip name').fill('Vegas'); dg().get_by_role('button',name='Make the trip').click(); g.wait_for_timeout(300); go('home'); expect(g.get_by_role('heading',name='Vegas')).to_be_visible(); g.reload(); g.wait_for_selector('nav'); expect(g.get_by_role('heading',name='Vegas')).to_be_visible(); ok('new trip, still there after reload')
     # sizes
     for w,h,tag in ((360,740,'s'),(1280,860,'d')):

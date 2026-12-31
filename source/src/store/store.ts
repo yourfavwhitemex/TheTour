@@ -214,6 +214,7 @@ export function adoptCharacters() {
   for (const t of allRows('trips')) {
     if (!isLocal(t.id)) continue; const ps = allRows('players').filter(p => p.trip_id === t.id && p.active), used = new Set(ps.map(p => p.avatar))
     const ch = ps.filter(p => p.avatar === 'mystery').flatMap(p => { const c = characters().find(c => c.name.toLowerCase() === p.name.trim().toLowerCase() && !used.has(c.id)); if (!c || !isCharacter(c.id)) return []; used.add(c.id); return [{ table: 'players', row: { ...p, avatar: c.id } } as Change] })
+    for (const p of ps) if (p.name === 'Big Jesse' && p.avatar === 'big-jesse') ch.push({ table: 'players', row: { ...p, name: 'Chop' } })   // he goes by Chop now
     // The money board plays the tournament every day now. Move untouched trips over; leave any with scores or paid buy-ins alone.
     const c = allRows('competitions').find(c => c.trip_id === t.id && c.type === 'net_tournament' && c.scope === 'trip' && !c.locked && c.buyin_cents === 2000 && c.description === 'Lowest total net score wins.'), en = c ? allRows('entries').filter(e => e.comp_id === c.id) : []
     if (c && c.round_ids.length && !en.some(e => e.paid_cents) && !allRows('scores').some(s => s.trip_id === t.id && s.gross != null)) ch.push({ table: 'competitions', row: { ...c, scope: 'round', description: 'Lowest net score wins.' } }, ...en.map((e): Change => ({ table: 'entries', row: { ...e, deleted: true } })), ...buildEntries(c, en.filter(e => e.active).map(e => e.player_id), 'round').map((e): Change => ({ table: 'entries', row: e })))
