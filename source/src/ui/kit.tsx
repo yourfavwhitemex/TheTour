@@ -93,7 +93,7 @@ export const ago = (iso: string | number) => { const m = Math.round((Date.now() 
 
 /** A trip's cover. Trips without a course photo show the logo over the page's own Arizona background. */
 export const LOGO = 'logo'
-export const Cover = ({ v, className, logo }: { v: string | null | undefined; className?: string; logo?: string }) => { const s = v && v !== LOGO && !v.includes('key.webp') ? src(v) : null; return s ? <img alt="" className={cx('object-cover object-[50%_10%]', className)} src={s} /> : <span className={cx('grid place-items-center overflow-hidden', className)}><img alt="GOLFFELLAS: The Invitational" src="art/ui/logo.webp" className={logo ?? 'max-h-full w-full object-contain'} /></span> }
+export const Cover = ({ v, className, logo }: { v: string | null | undefined; className?: string; logo?: string }) => { const s = v && v !== LOGO && !v.includes('key.webp') ? src(v) : null; return s ? <img alt="" className={cx('object-cover object-[50%_10%]', className)} src={s} /> : <span className={cx('grid place-items-center overflow-hidden', className)}><img alt="GOLFFELLAS: The Invitational" src="art/ui/logo.webp" width={960} height={551} className={cx('h-auto', logo ?? 'max-h-full w-full object-contain')} /></span> }
 /** A closest to the pin photo. Tap it to see it big. */
 export function Proof({ id, className }: { id: string | null | undefined; className?: string }) {
   const [big, setBig] = useState(false), s = photo(id); if (!id) return null

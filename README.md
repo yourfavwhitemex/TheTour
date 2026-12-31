@@ -2,7 +2,7 @@
 
 Golf trips, live scoring and money games for the fellas. React, TypeScript, Tailwind, Supabase. Installs to the Home Screen and keeps scoring with no signal.
 
-`docs/` is the finished app. GitHub Pages can serve it as is. Everything else is the source.
+The top folder is the finished app, and GitHub Pages serves it as is. The code it is built from is in `source/`.
 
 ## Connect everyone's phones
 
@@ -12,8 +12,8 @@ Left for right before the trip on purpose. A free project goes to sleep when nob
 2. **Load the database.** SQL Editor > New query > paste all of `supabase/schema.sql` > Run.
 3. **Let people in without passwords.** Authentication > Sign In / Providers > turn on *Allow anonymous sign-ins*.
 4. **Copy two values** from Project Settings > API Keys: the Project URL and the *publishable* key. Never the secret one.
-5. **Paste them** into `docs/config.js` (and `public/config.js`, so rebuilds keep them).
-6. **Put it online.** GitHub repo > Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
+5. **Paste them** into `config.js` (and `source/public/config.js`, so rebuilds keep them).
+6. **Put it online.** GitHub repo > Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 7. **Open the site**, tap *Start the Arizona trip*, pick your name and a PIN. More > Invite the fellas has the link and code.
 
 Good to know
@@ -31,7 +31,7 @@ Get a key from golfcourseapi.com, then `supabase secrets set GOLF_COURSE_API_KEY
     npm install
     npm run dev          # local copy
     npm test             # tests: real distances, GPS filtering, club picks, handicaps, ties, payouts, incomplete rounds, settlement, feed, badges, recaps, privacy rules on real Postgres
-    npm run build        # makes dist/; copy it over docs/
+    npm run build        # run inside source/. Makes dist/; copy it over the top folder
     tests/e2e/run.sh     # two phones, one trip (needs Python Playwright and Chrome)
     npm run preview & python3 tests/e2e/solo.py   # a whole trip on one phone
 
