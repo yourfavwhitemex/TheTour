@@ -100,3 +100,12 @@ export function Proof({ id, className }: { id: string | null | undefined; classN
   return <><button type="button" aria-label="See the photo" onClick={() => setBig(true)} className={cx('flex-none overflow-hidden rounded-xl border-2 border-[#8FD0FF] bg-pine', className ?? 'h-14 w-14')}>{s ? <img alt="" src={s} className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center"><Icon n="cam" s={22} /></span>}</button>
     {big && <Sheet title="Closest to the pin" onClose={() => setBig(false)}>{s ? <img alt="Ball and hole, with the distance" className="w-full rounded-xl" src={s} /> : <p>Loading the photo. It needs signal the first time.</p>}</Sheet>}</>
 }
+
+let played = false
+/** The layered logo builds itself once each time the app is opened. Skipped on the very first visit, when its pieces would still be downloading. */
+export function LogoIntro() {
+  const [go] = useState(() => !played && !!navigator.serviceWorker?.controller && !matchMedia('(prefers-reduced-motion: reduce)').matches), [on, setOn] = useState(false)
+  useEffect(() => { played = true; if (!go) return; let live = true; const l = Array.from({ length: 11 }, (_, i) => { const m = new Image(); m.src = `art/logo/${i + 1}.webp`; return m.decode() }); void Promise.all(l).then(() => live && setOn(true)).catch(() => live && setOn(false)); return () => { live = false } }, [])
+  return on ? <div role="img" aria-label="GOLFFELLAS: The Invitational" className="reveal w-full max-w-[440px]">{[0, .15, .15, .3, .3, .45, .65, .8, 1, 1.2, 1.2].map((d, i) => <img key={i} alt="" src={`art/logo/${i + 1}.webp`} style={{ animationDelay: d + 's' }} />)}</div>
+    : <img alt="GOLFFELLAS: The Invitational" src="art/ui/logo.webp" width={960} height={551} className="h-auto w-full max-w-[440px]" />
+}

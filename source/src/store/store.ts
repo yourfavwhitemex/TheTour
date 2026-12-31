@@ -256,7 +256,7 @@ export async function join(code: string, player: string | null, name: string | n
   await remote.signIn(); const r = await remote.rpc('join_trip', { p_code: code, p_player_id: player, p_name: name, p_pin: pin, p_avatar: avatar }); setMe(r.trip_id, r.player_id); openTrip(r.trip_id)
 }
 export async function boot() {
-  const [r, p, m] = await Promise.all([loadAll<any>('rows'), loadAll<Pending>('pending'), loadAll<any>('meta')])
+  const [r, p, m] = await Promise.all([loadAll<any>('rows'), loadAll<Pending>('pending'), loadAll<any>('meta'), remote.ready()])
   for (const [k, v] of r) { const i = k.indexOf('/'); rows[k.slice(0, i) as TableName]?.set(k.slice(i + 1), v) }
   p.forEach(([k, v]) => pending.set(k, v)); const mm = new Map(m); mm.forEach((v, k) => { if (k.startsWith('cursor:')) cursors[k.slice(7)] = v })
   set({ local: mm.get('local') ?? [], me: mm.get('me') ?? {}, prefs: { ...state.prefs, ...mm.get('prefs') }, seenAt: mm.get('seenAt') ?? {} })

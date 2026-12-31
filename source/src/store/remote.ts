@@ -1,11 +1,13 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type { TableName } from '../engine/types'
 declare global { interface Window { GOLFFELLAS_CONFIG?: { supabaseUrl?: string; supabaseKey?: string; siteUrl?: string } } }
 
 export type PushOutcome = { ok: true; row: any } | { ok: false; kind: 'conflict'; row: any } | { ok: false; kind: 'refused'; message: string; row: any | null } | { ok: false; kind: 'offline' }
 export const cfg = typeof window === 'undefined' ? {} : window.GOLFFELLAS_CONFIG ?? {}
 export const liveMode = !!(cfg.supabaseUrl && cfg.supabaseKey)
-export const sb: SupabaseClient | null = liveMode ? createClient(cfg.supabaseUrl!, cfg.supabaseKey!, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, storageKey: 'golffellas-auth' } }) : null
+export let sb: SupabaseClient | null = null
+/** The database code is a third of the download, so a phone only fetches it once the trip is online. */
+export const ready = async () => { if (liveMode && !sb) { const { createClient } = await import('@supabase/supabase-js'); sb = createClient(cfg.supabaseUrl!, cfg.supabaseKey!, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, storageKey: 'golffellas-auth' } }) } }
 
 const network = (e: any, status: number) => status === 0 || status >= 500 || status === 429 || /fetch|network|load failed|timeout/i.test(e?.message ?? '')
 export async function signIn(): Promise<string | null> {

@@ -19,5 +19,13 @@ class Safety extends Component<{ children: ReactNode }, { bad: boolean }> {
 }
 listen()
 createRoot(document.getElementById('root')!).render(<Safety><App /></Safety>)
-boot().then(refreshCharacters).then(adoptCharacters).catch(e => { console.error(e); toast('Could not open your saved trips. Reload to try again.', 'bad') })
-if ('serviceWorker' in navigator && !(window as any).claude && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('./sw.js').catch(() => {})
+boot().catch(e => { console.error(e); toast('Could not open your saved trips. Reload to try again.', 'bad') })
+/** Everything the first screen doesn't need waits until it is up: new golfers from World Tour, then the offline copy. */
+const later = (f: () => void) => { const g = () => setTimeout(f, 3500); if (document.readyState === 'complete') g(); else addEventListener('load', g) }
+later(() => { void refreshCharacters().then(adoptCharacters).catch(() => {}) })
+if ('serviceWorker' in navigator && (!(window as any).claude && location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const had = !!navigator.serviceWorker.controller; let used = false; addEventListener('pointerdown', () => { used = true }, { once: true })
+  // a newer app finished downloading: switch to it now if nobody has touched the screen, otherwise next time it opens
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !used) location.reload() })
+  later(() => { navigator.serviceWorker.register('./sw.js').catch(() => {}) })
+}

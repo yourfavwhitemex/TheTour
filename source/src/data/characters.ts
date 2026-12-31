@@ -10,7 +10,7 @@ export const characters = () => list
 export const onCharacters = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const character = (id: string | null | undefined) => list.find(c => c.id === id)
 export const isCharacter = (a: string) => a !== 'mystery' && !a.startsWith('photo:')
-export const sheet = (id: string, s: SheetName) => live.get(`${s}/${id}`) ?? `characters/${s}/${id}.png`
+export const sheet = (id: string, s: SheetName) => live.get(`${s}/${id}`) ?? `characters/${s}/${id}.webp`
 interface Saved { id: string; name: string; art: Record<string, Blob> }
 const add = (s: Saved) => {
   if (list.some(c => c.id === s.id)) return

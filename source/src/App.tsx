@@ -15,7 +15,8 @@ import { More } from './screens/More'
 import { Start } from './screens/Start'
 
 const Gps = lazy(() => import('./screens/Gps'))
-const Splash = () => <div className="page grid !min-h-dvh place-items-center !pb-0"><div role="img" aria-label="Loading GOLFFELLAS: The Invitational" className="reveal w-[min(86vw,420px)]">{[0, .15, .15, .3, .3, .45, .65, .8, 1, 1.2, 1.2].map((d, i) => <img key={i} alt="" src={`art/logo/${i + 1}.webp`} style={{ animationDelay: d + 's' }} />)}</div></div>
+/** Same picture index.html draws before any code arrives, so nothing jumps. */
+const Splash = () => <div className="page grid !min-h-dvh place-items-center !pb-0"><img alt="Loading GOLFFELLAS: The Invitational" src="art/ui/logo.webp" width={960} height={551} className="h-auto w-[min(86vw,420px)]" /></div>
 export function App() {
   const s = useStore(), v = useTrip(), route = useRoute(), at = route.startsWith('more') ? 'more' : CLUB.test(route) ? 'club' : route, tab = at === 'club' ? (route.startsWith('history') ? 'more' : 'home') : at
   useEffect(() => { if (v) announceNews(v, last.score) }, [v])

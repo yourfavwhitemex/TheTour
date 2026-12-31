@@ -6,7 +6,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return
   const fresh = e.request.mode === 'navigate' || u.pathname.endsWith('/config.js')
   const save = r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(fresh ? u.pathname : e.request, c)) } return r }
-  if (fresh) e.respondWith(Promise.race([fetch(e.request).then(save), new Promise((_, n) => setTimeout(n, 3500))]).catch(() => caches.match(u.pathname).then(r => r || caches.match('./index.html'))))
+  // open from the saved copy at once, and refresh it behind the scenes for next time
+  if (fresh) { const net = fetch(e.request, { cache: 'no-cache' }).then(save); e.waitUntil(net.catch(() => {})); e.respondWith(caches.open(V).then(c => c.match(u.pathname).then(r => r || c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true }))).then(r => r || net)) }
   else e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(save)))
 })
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(c => c.length ? c[0].focus() : self.clients.openWindow('./'))) })
