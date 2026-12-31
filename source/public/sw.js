@@ -1,6 +1,7 @@
 // Keeps the app opening with no signal. Scores themselves are saved in IndexedDB by the app.
 const V = 'gf-__BUILD__', SHELL = __FILES__
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())))
+// Everything without a version in its name comes straight from the server: a saved old page with new files is a broken app.
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => u.includes('/assets/') ? u : new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x.startsWith('gf-')).map(x => caches.delete(x)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return
